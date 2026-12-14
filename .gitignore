@@ -1,0 +1,78 @@
+# =====================================================
+# AnalogForge - Git Ignore Configuration
+# =====================================================
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+.env
+.env.local
+
+# Generated sizing results
+sizing/results/
+sizing/results_v1_3/
+sizing/results_v1_4/
+
+# Xschem generated simulation files
+**/simulations/
+*.raw
+*.raw.*
+*.sch~
+*.sym~
+*.sch.bak
+*.sym.bak
+
+# Ngspice temporary files
+*.log
+*.out
+
+# CACE generated characterization runs
+_runs/
+cace/_runs/
+cace/netlist/
+
+# KLayout temporary files
+*.gds~
+*.oas~
+*.lyp~
+*.lvsdb
+*.lyrdb
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# IDE and editor settings
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+
+# Local archives
+archive_local/
+backup_local/
+
+# =====================================================
+# End of configuration
+# =====================================================
