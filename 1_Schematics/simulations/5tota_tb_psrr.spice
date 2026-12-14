@@ -1,0 +1,96 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_psrr.sch
+**.subckt 5tota_tb_psrr
+Vdd v_dd GND dc 1.2 ac 1
+Vss v_ss GND 0
+C1 v_out v_ss 2p
+v_inp v_inp v_ss dc 0.375 ac 0
+I0 v_dd net1 29.93u pwl(0 0 10u 0 11u 29.93u)
+.save v(v_inp)
+.save v(v_out)
+v_inn v_inn v_ss dc 0.375 ac 0
+x1 v_dd v_out v_inp v_inn net1 v_ss 5tota
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+
+.temp 27
+
+.control
+option sparse
+save all
+
+* DC operating point
+op
+
+print v(v_inp) v(v_inn)
+print v(v_out)
+print v(x1.tail)
+
+let power_uw = -v(v_dd)*i(Vdd)*1e6
+print power_uw
+
+write 5tota_tb_psrr.raw
+set appendwrite
+
+* Power supply rejection analysis
+ac dec 101 10 1G
+
+* Supply-to-output transfer function
+let aps = v(v_out)/v(v_dd)
+let aps_mag = mag(aps)
+let aps_db = db(aps)
+
+* Low-frequency supply gain
+meas ac aps_dc FIND aps_mag AT=10
+meas ac aps_dc_db FIND aps_db AT=10
+
+* Differential gain from open-loop testbench
+let ad_dc = 32.06138
+
+* Input-referred PSRR at 10 Hz
+let psrr_linear = ad_dc/aps_dc
+let psrr_db = 20*log10(psrr_linear)
+
+* Output-referred supply rejection
+let supply_rejection_db = -aps_db
+
+echo ===== PSRR+ RESULTS =====
+
+print ad_dc
+print aps_dc
+print aps_dc_db
+print psrr_linear
+print psrr_db
+
+* Frequency response
+plot aps_db
+plot supply_rejection_db
+
+write 5tota_tb_psrr.raw
+
+.endc
+
+ .include 5tota_tb_ac.save
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

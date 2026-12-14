@@ -1,0 +1,136 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_tran.sch
+**.subckt 5tota_tb_tran
+Vdd v_dd GND 1.2
+Vss v_ss GND 0
+C1 v_out v_ss 2p
+Vin v_in v_ss dc 0.375 pulse(0.375 0.575 1u 1n 1n 1u 2u)
+I0 v_dd net1 dc 29.93u
+.save v(v_in)
+.save v(v_out)
+x1 v_dd v_out v_in v_out net1 v_ss 5tota
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+
+
+.temp 27
+
+.control
+save all
+
+* DC operating point
+op
+write 5tota_tb_tran.raw
+set appendwrite
+
+* Transient analysis
+tran 0.1n 5u 0 0.1n
+
+* Output derivative in V/us
+let slew_rate = deriv(v(v_out))/1e6
+
+* Positive slew rate
+meas tran sr_pos MAX slew_rate FROM=1u TO=1.5u
+
+* Negative slew rate
+meas tran sr_neg MIN slew_rate FROM=2u TO=2.5u
+
+let sr_neg_mag = abs(sr_neg)
+
+echo ===== SLEW RATE RESULTS =====
+print sr_pos
+print sr_neg_mag
+
+* Waveforms
+plot v(v_in) v(v_out)
+plot slew_rate
+
+* Rising edge
+plot v(v_in) v(v_out) xlimit 0.99u 1.08u
+plot slew_rate xlimit 0.99u 1.08u
+
+* Falling edge
+plot v(v_in) v(v_out) xlimit 1.99u 2.08u
+plot slew_rate xlimit 1.99u 2.08u
+
+* ========================================
+* TRANSIENT RESPONSE CHARACTERIZATION
+* ========================================
+
+* Steady-state output voltages
+meas tran vlow AVG v(v_out) FROM=0.5u TO=0.9u
+meas tran vhigh AVG v(v_out) FROM=1.5u TO=1.9u
+
+let vstep = vhigh-vlow
+
+* Measurement thresholds
+let v10 = vlow+0.1*vstep
+let v90 = vlow+0.9*vstep
+
+* Rise and fall times
+meas tran trise TRIG v(v_out) VAL=$&v10 RISE=1 TARG v(v_out) VAL=$&v90 RISE=1
+
+meas tran tfall TRIG v(v_out) VAL=$&v90 FALL=1 TARG v(v_out) VAL=$&v10 FALL=1
+
+let rise_ns = trise*1e9
+let fall_ns = tfall*1e9
+
+* Average slew rate between 10% and 90%
+let sr_avg_pos = 0.8*vstep/trise/1e6
+let sr_avg_neg = 0.8*vstep/tfall/1e6
+
+* Overshoot and undershoot
+meas tran vmax MAX v(v_out) FROM=1u TO=1.9u
+meas tran vmin MIN v(v_out) FROM=2u TO=2.9u
+
+let overshoot_pct = 100*(vmax-vhigh)/vstep
+let undershoot_pct = 100*(vlow-vmin)/vstep
+
+* 1% settling error bands
+let err_high = abs(v(v_out)-vhigh)
+let err_low = abs(v(v_out)-vlow)
+let tolerance = 0.01*vstep
+
+* Last crossing into the settling band
+meas tran tset_r WHEN err_high=$&tolerance FALL=LAST FROM=1u TO=1.9u
+meas tran tset_f WHEN err_low=$&tolerance FALL=LAST FROM=2.002u TO=2.9u
+
+let settling_rise_ns = (tset_r-1u)*1e9
+let settling_fall_ns = (tset_f-2.002u)*1e9
+
+echo ===== TRANSIENT RESULTS =====
+
+print vlow vhigh vstep
+print rise_ns fall_ns
+print sr_avg_pos sr_avg_neg
+print overshoot_pct undershoot_pct
+print settling_rise_ns settling_fall_ns
+
+write 5tota_tb_tran.raw
+
+.endc
+
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

@@ -1,0 +1,152 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_loopgain.sch
+**.subckt 5tota_tb_loopgain
+Vdd v_dd GND 1.2
+Vss v_ss GND 0
+Vin v_in v_ss dc 0.375 ac 0
+C2 vr1 v_ss 2p
+I1 v_dd net11 dc 29.93u ac 0 pwl(0 0 10u 0 11u 29.93u)
+Vtest1 vf1 vr1 dc 0 ac 1
+C1 net1 v_ss 2p
+I2 v_dd net10 dc 29.93u ac 0 pwl(0 0 10u 0 11u 29.93u)
+Vir1 net1 net3 0
+.save i(vir1)
+Vif1 net3 net2 0
+.save i(vif1)
+Itest1 v_ss net3 dc 0 ac 1
+C3 net4 v_ss 2p
+I3 v_dd net8 dc 29.93u ac 0 pwl(0 0 10u 0 11u 29.93u)
+C4 net5 v_ss 2p
+I4 v_dd net9 dc 29.93u ac 0 pwl(0 0 10u 0 11u 29.93u)
+Itest3 v_ss vmeas1 dc 0 ac 0
+Vtest2 vmeas1 net6 dc 0 ac 1
+Vimeas1 net4 net6 0
+.save i(vimeas1)
+Itest2 v_ss vmeas2 dc 0 ac 1
+Vtest3 vmeas2 net7 dc 0 ac 0
+Vimeas2 net5 net7 0
+.save i(vimeas2)
+x1 v_dd net4 v_in vmeas1 net8 v_ss 5tota
+x2 v_dd net5 v_in vmeas2 net9 v_ss 5tota
+x3 v_dd vr1 v_in vf1 net11 v_ss 5tota
+x4 v_dd net1 v_in net2 net10 v_ss 5tota
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+
+
+.temp 27
+.options savecurrents reltol=1e-3 abstol=1e-12 gmin=1e-15
+.control
+save all
+
+* Operating Point Analysis
+op
+remzerovec
+write 5tota_tb_loopgain.raw
+set appendwrite
+
+* AC Analysis
+ac dec 101 1 100G
+remzerovec
+
+* Middlebrook's Method
+let tv=-v(vr1)/v(vf1)
+let ti=-i(vir1)/i(vif1)
+let tmb=(tv*ti - 1)/(tv + ti + 2)
+
+plot db(tmb) ylabel 'Magnitude - Middlebrook'
+plot 180/pi*cphase(tmb) ylabel 'Phase - Middlebrook'
+
+* Tian's Method
+* vtest=0, itest=1:
+let A=i(Vimeas2)
+let C=v(vmeas2)
+
+* vtest=1, itest=0:
+let B=i(Vimeas1)
+let D=v(vmeas1)
+let ttian=(A*D-B*C-A)/(2*(B*C-A*D)+A-D+1)
+
+plot db(ttian) ylabel 'Magnitude - Tian'
+plot 180/pi*cphase(ttian) ylabel 'Phase - Tian'
+
+* Middlebrook vs. Tian
+plot db(tmb) db(ttian) ylabel 'Magnitude'
+plot 180/pi*cphase(tmb) 180/pi*cphase(ttian) ylabel 'Phase'
+
+* ========================================
+* AUTOMATED STABILITY MEASUREMENTS
+* ========================================
+
+let mb_gain = db(tmb)
+let mb_phase = 180/PI*cphase(tmb)
+
+let tian_gain = db(ttian)
+let tian_phase = 180/PI*cphase(ttian)
+
+* MIDDLEBROOK METHOD
+echo ===== MIDDLEBROOK METHOD =====
+
+meas ac mb_dc_gain FIND mb_gain AT=10
+
+meas ac mb_ugf WHEN mb_gain=0 FALL=1
+
+meas ac mb_phase_ugf FIND mb_phase WHEN mb_gain=0 FALL=1
+
+let mb_pm = 180+mb_phase_ugf
+print mb_pm
+
+* TIAN METHOD
+echo ===== TIAN METHOD =====
+
+meas ac tian_dc_gain FIND tian_gain AT=10
+
+meas ac tian_ugf WHEN tian_gain=0 FALL=1
+
+meas ac tian_phase_ugf FIND tian_phase WHEN tian_gain=0 FALL=1
+
+let tian_pm = 180+tian_phase_ugf
+print tian_pm
+
+* GAIN MARGIN
+meas ac mb_gain_180 FIND mb_gain WHEN mb_phase=-180 CROSS=1
+
+let mb_gm_db = -mb_gain_180
+print mb_gm_db
+
+meas ac tian_gain_180 FIND tian_gain WHEN tian_phase=-180 CROSS=1
+
+let tian_gm_db = -tian_gain_180
+print tian_gm_db
+
+echo ===== END OF STABILITY ANALYSIS =====
+
+write 5tota_tb_loopgain.raw frequency tmb ttian mb_gain mb_phase tian_gain tian_phase
+
+*quit
+.endc
+
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

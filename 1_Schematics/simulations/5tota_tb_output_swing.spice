@@ -1,0 +1,113 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_output_swing.sch
+**.subckt 5tota_tb_output_swing
+Vdd v_dd GND 1.2
+Vss v_ss GND 0
+v_inp Vcm v_ss dc 0.375 ac 0
+I0 v_dd net1 29.93u
+.save v(vcm)
+.save v(v_out)
+x1 v_dd v_out Vcm Vcm net1 v_ss 5tota
+Vout_test v_out v_ss dc 0.85044
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+
+.temp 27
+
+.control
+option sparse
+save all
+
+* Nominal operating point
+op
+write 5tota_tb_output_swing.raw
+set appendwrite
+
+* Output voltage sweep
+dc Vout_test 0 1.2 1m
+
+* Drain currents in uA
+let id_m2 = abs(@n.x1.xm2.nsg13_lv_nmos[ids])*1e6
+let id_m4 = abs(@n.x1.xm4.nsg13_lv_pmos[ids])*1e6
+let id_m5 = abs(@n.x1.xm5.nsg13_lv_nmos[ids])*1e6
+
+plot id_m2 id_m4
+plot id_m5
+
+* NMOS saturation margin in mV
+let margin_m2 = 1e3*(abs(@n.x1.xm2.nsg13_lv_nmos[vds])-abs(@n.x1.xm2.nsg13_lv_nmos[vdss]))
+
+* PMOS saturation margin in mV
+let margin_m4 = 1e3*(abs(@n.x1.xm4.nsg13_lv_pmos[vds])-abs(@n.x1.xm4.nsg13_lv_pmos[vdss]))
+
+* Tail transistor saturation margin
+let margin_m5 = 1e3*(abs(@n.x1.xm5.nsg13_lv_nmos[vds])-abs(@n.x1.xm5.nsg13_lv_nmos[vdss]))
+
+let zero_line = 0*v(v_out)
+
+plot margin_m2 margin_m4 zero_line
+plot margin_m5 zero_line
+
+* Output resistance estimate in kOhm
+let ro_out = 1/((@n.x1.xm2.nsg13_lv_nmos[gds]+@n.x1.xm4.nsg13_lv_pmos[gds])*1e3)
+
+plot ro_out
+
+* Current delivered to the test voltage source
+let iout_ua = i(Vout_test)*1e6
+
+plot iout_ua
+
+* Extract saturation-limited output boundaries
+meas dc vout_min WHEN margin_m2=0 RISE=1
+meas dc vout_max WHEN margin_m4=0 FALL=1
+
+let swing_mv = (vout_max-vout_min)*1e3
+
+echo ===== OUTPUT SWING RESULTS =====
+
+print vout_min
+print vout_max
+print swing_mv
+
+meas dc m5_margin_min MIN margin_m5 FROM=0.252951 TO=1.088193
+
+meas dc m5_margin_nom FIND margin_m5 AT=0.85044
+
+print m5_margin_min
+print m5_margin_nom
+
+plot margin_m5 zero_line
+
+meas dc vout_min_m5 WHEN margin_m5=0 RISE=1
+
+print vout_min_m5
+
+write 5tota_tb_output_swing.raw
+
+.endc
+
+ .include 5tota_tb_ac.save
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

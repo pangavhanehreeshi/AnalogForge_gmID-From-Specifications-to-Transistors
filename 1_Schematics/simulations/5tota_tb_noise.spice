@@ -1,0 +1,100 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_noise.sch
+**.subckt 5tota_tb_noise
+Vdd v_dd GND 1.2
+Vss v_ss GND 0
+C1 v_out v_ss 2p
+Vin v_in v_ss dc 0.375 ac 1
+I0 v_dd net1 dc 29.93
+.save v(v_in)
+.save v(v_out)
+x1 v_dd v_out v_in v_out net1 v_ss 5tota
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+
+.temp 27
+
+.control
+save all
+
+* DC operating point
+op
+write 5tota_tb_noise.raw
+set appendwrite
+
+* Noise analysis
+unset sqrnoise
+noise v(v_out) Vin dec 101 10 100MEG
+
+* Integrated RMS noise
+setplot noise2
+
+let input_noise_uv = inoise_total*1e6
+let output_noise_uv = onoise_total*1e6
+
+echo ===== INTEGRATED NOISE =====
+print input_noise_uv
+print output_noise_uv
+
+* Noise spectral density
+setplot noise1
+
+let input_noise_nv = inoise_spectrum*1e9
+let output_noise_nv = onoise_spectrum*1e9
+
+plot input_noise_nv loglog
+plot output_noise_nv loglog
+
+echo ===== INPUT REFERRED NOISE =====
+
+echo ===== INPUT REFERRED NOISE =====
+
+let noise_10hz = input_noise_nv[0]
+let noise_100hz = input_noise_nv[101]
+let noise_1khz = input_noise_nv[202]
+let noise_10khz = input_noise_nv[303]
+let noise_100khz = input_noise_nv[404]
+let noise_1mhz = input_noise_nv[505]
+
+print noise_10hz
+print noise_100hz
+print noise_1khz
+print noise_10khz
+print noise_100khz
+print noise_1mhz
+
+* Verify corresponding frequencies
+print frequency[0]
+print frequency[101]
+print frequency[202]
+print frequency[303]
+print frequency[404]
+print frequency[505]
+
+write 5tota_tb_noise.raw
+
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

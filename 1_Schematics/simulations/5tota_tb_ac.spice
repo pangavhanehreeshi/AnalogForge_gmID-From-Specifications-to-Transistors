@@ -1,0 +1,229 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_ac.sch
+**.subckt 5tota_tb_ac
+Vdd v_dd GND 1.2
+Vss v_ss GND 0
+C1 v_out v_ss 2p
+Vin v_in v_ss dc 0.375 ac 1
+I0 v_dd net1 dc 29.93u ac 0 pwl(0 0 10u 0 11u 29.93u)
+.save v(v_in)
+.save v(v_out)
+I1 v_ss v_out dc 0 ac 0
+x1 v_dd v_out v_in v_out net1 v_ss 5tota
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+ .include 5tota_tb_ac.save
+
+
+.temp 27
+
+.control
+option sparse
+save all
+
+* DC operating point
+op
+
+* =========================================
+* TRANSISTOR OPERATING POINT ANALYSIS
+* =========================================
+
+* M1 - NMOS input pair
+echo ===== M1 NMOS =====
+
+let id = abs(@n.x1.xm1.nsg13_lv_nmos[ids])
+let gm = abs(@n.x1.xm1.nsg13_lv_nmos[gm])
+let gds = abs(@n.x1.xm1.nsg13_lv_nmos[gds])
+let vgs = abs(@n.x1.xm1.nsg13_lv_nmos[vgs])
+let vds = abs(@n.x1.xm1.nsg13_lv_nmos[vds])
+let vdss = abs(@n.x1.xm1.nsg13_lv_nmos[vdss])
+
+let id_ua = id*1e6
+let gm_us = gm*1e6
+let gds_us = gds*1e6
+let gm_id = gm/id
+let gain_db = 20*log10(gm/gds)
+let ro_kohm = 1/(gds*1e3)
+let sat_margin_mv = (vds-vdss)*1e3
+
+print id_ua gm_us gds_us
+print gm_id gain_db ro_kohm
+print vgs vds vdss sat_margin_mv
+
+
+* M2 - NMOS input pair
+echo ===== M2 NMOS =====
+
+let id = abs(@n.x1.xm2.nsg13_lv_nmos[ids])
+let gm = abs(@n.x1.xm2.nsg13_lv_nmos[gm])
+let gds = abs(@n.x1.xm2.nsg13_lv_nmos[gds])
+let vgs = abs(@n.x1.xm2.nsg13_lv_nmos[vgs])
+let vds = abs(@n.x1.xm2.nsg13_lv_nmos[vds])
+let vdss = abs(@n.x1.xm2.nsg13_lv_nmos[vdss])
+
+let id_ua = id*1e6
+let gm_us = gm*1e6
+let gds_us = gds*1e6
+let gm_id = gm/id
+let gain_db = 20*log10(gm/gds)
+let ro_kohm = 1/(gds*1e3)
+let sat_margin_mv = (vds-vdss)*1e3
+
+print id_ua gm_us gds_us
+print gm_id gain_db ro_kohm
+print vgs vds vdss sat_margin_mv
+
+
+* M3 - Diode-connected PMOS
+echo ===== M3 PMOS =====
+
+let id = abs(@n.x1.xm3.nsg13_lv_pmos[ids])
+let gm = abs(@n.x1.xm3.nsg13_lv_pmos[gm])
+let gds = abs(@n.x1.xm3.nsg13_lv_pmos[gds])
+let vgs = abs(@n.x1.xm3.nsg13_lv_pmos[vgs])
+let vds = abs(@n.x1.xm3.nsg13_lv_pmos[vds])
+let vdss = abs(@n.x1.xm3.nsg13_lv_pmos[vdss])
+
+let id_ua = id*1e6
+let gm_us = gm*1e6
+let gds_us = gds*1e6
+let gm_id = gm/id
+let gain_db = 20*log10(gm/gds)
+let ro_kohm = 1/(gds*1e3)
+let sat_margin_mv = (vds-vdss)*1e3
+
+print id_ua gm_us gds_us
+print gm_id gain_db ro_kohm
+print vgs vds vdss sat_margin_mv
+
+
+* M4 - PMOS active load
+echo ===== M4 PMOS =====
+
+let id = abs(@n.x1.xm4.nsg13_lv_pmos[ids])
+let gm = abs(@n.x1.xm4.nsg13_lv_pmos[gm])
+let gds = abs(@n.x1.xm4.nsg13_lv_pmos[gds])
+let vgs = abs(@n.x1.xm4.nsg13_lv_pmos[vgs])
+let vds = abs(@n.x1.xm4.nsg13_lv_pmos[vds])
+let vdss = abs(@n.x1.xm4.nsg13_lv_pmos[vdss])
+
+let id_ua = id*1e6
+let gm_us = gm*1e6
+let gds_us = gds*1e6
+let gm_id = gm/id
+let gain_db = 20*log10(gm/gds)
+let ro_kohm = 1/(gds*1e3)
+let sat_margin_mv = (vds-vdss)*1e3
+
+print id_ua gm_us gds_us
+print gm_id gain_db ro_kohm
+print vgs vds vdss sat_margin_mv
+
+
+* M5 - Tail current source
+echo ===== M5 NMOS TAIL =====
+
+let id = abs(@n.x1.xm5.nsg13_lv_nmos[ids])
+let gm = abs(@n.x1.xm5.nsg13_lv_nmos[gm])
+let gds = abs(@n.x1.xm5.nsg13_lv_nmos[gds])
+let vgs = abs(@n.x1.xm5.nsg13_lv_nmos[vgs])
+let vds = abs(@n.x1.xm5.nsg13_lv_nmos[vds])
+let vdss = abs(@n.x1.xm5.nsg13_lv_nmos[vdss])
+
+let id_ua = id*1e6
+let gm_us = gm*1e6
+let gds_us = gds*1e6
+let gm_id = gm/id
+let gain_db = 20*log10(gm/gds)
+let ro_kohm = 1/(gds*1e3)
+let sat_margin_mv = (vds-vdss)*1e3
+
+print id_ua gm_us gds_us
+print gm_id gain_db ro_kohm
+print vgs vds vdss sat_margin_mv
+
+
+* M6 - Bias reference transistor
+echo ===== M6 NMOS REFERENCE =====
+
+let id = abs(@n.x1.xm6.nsg13_lv_nmos[ids])
+let gm = abs(@n.x1.xm6.nsg13_lv_nmos[gm])
+let gds = abs(@n.x1.xm6.nsg13_lv_nmos[gds])
+let vgs = abs(@n.x1.xm6.nsg13_lv_nmos[vgs])
+let vds = abs(@n.x1.xm6.nsg13_lv_nmos[vds])
+let vdss = abs(@n.x1.xm6.nsg13_lv_nmos[vdss])
+
+let id_ua = id*1e6
+let gm_us = gm*1e6
+let gds_us = gds*1e6
+let gm_id = gm/id
+let gain_db = 20*log10(gm/gds)
+let ro_kohm = 1/(gds*1e3)
+let sat_margin_mv = (vds-vdss)*1e3
+
+print id_ua gm_us gds_us
+print gm_id gain_db ro_kohm
+print vgs vds vdss sat_margin_mv
+
+echo ===== END OF TRANSISTOR ANALYSIS =====
+
+write ota-5t_tb-ac.raw
+
+print v(v_in) v(v_out)
+let power_uw = -v(v_dd)*i(Vdd)*1e6
+print power_uw
+
+set appendwrite
+
+* AC analysis
+ac dec 101 10 1G
+write ota-5t_tb-ac.raw
+
+* Closed-loop transfer function
+let acl = v(v_out)/v(v_in)
+let gain_mag = mag(acl)
+let gain_db = db(acl)
+let phase_deg = 180/PI*cph(acl)
+
+plot gain_db
+plot phase_deg
+
+* Closed-loop DC gain
+meas ac dcgain FIND gain_mag AT=10
+
+* Closed-loop bandwidth
+let f3db = dcgain/sqrt(2)
+meas ac fbw WHEN gain_mag=$&f3db FALL=1
+
+* Gain error in percentage
+let gainerror = (1-dcgain)*100
+
+print dcgain
+print fbw
+print gainerror
+
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

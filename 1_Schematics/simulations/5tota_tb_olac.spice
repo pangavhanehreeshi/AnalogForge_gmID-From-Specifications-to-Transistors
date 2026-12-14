@@ -1,0 +1,109 @@
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota_tb_olac.sch
+**.subckt 5tota_tb_olac
+Vdd v_dd GND 1.2
+Vss v_ss GND 0
+C1 v_out v_ss 2p
+v_inp v_inp v_ss dc 0.375 ac 0.5 0
+I0 v_dd net1 29.93u pwl(0 0 10u 0 11u 29.93u)
+.save v(v_inp)
+.save v(v_out)
+v_inn v_inn v_ss dc 0.375 ac 0.5 180
+x1 v_dd v_out v_inp v_inn net1 v_ss 5tota
+**** begin user architecture code
+ .lib cornerMOSlv.lib mos_tt
+
+
+.temp 27
+
+.control
+option sparse
+save all
+
+* DC operating point
+op
+
+print v(v_inp)
+print v(v_inn)
+print v(v_out)
+print v(x1.tail)
+print v(x1.net1)
+
+let power_uw = -v(v_dd)*i(Vdd)*1e6
+print power_uw
+
+write 5tota_tb_olac.raw
+set appendwrite
+
+* Open-loop AC analysis
+ac dec 101 10 1G
+
+* Differential transfer function
+let aol = v(v_out)/(v(v_inp)-v(v_inn))
+let gain_mag = mag(aol)
+let gain_db = db(aol)
+let phase_deg = 180/PI*cphase(aol)
+
+* Frequency response
+plot gain_db
+plot phase_deg
+
+* Low-frequency gain
+meas ac dcgain FIND gain_mag AT=10
+meas ac dcgain_db FIND gain_db AT=10
+
+* Open-loop bandwidth
+let f3db = dcgain/sqrt(2)
+meas ac fbw WHEN gain_mag=$&f3db FALL=1
+
+* Unity-gain frequency
+meas ac ugf WHEN gain_mag=1 FALL=1
+
+* Gain-bandwidth product
+let gbw = dcgain*fbw
+
+let fbw_khz = fbw/1e3
+let ugf_mhz = ugf/1e6
+let gbw_mhz = gbw/1e6
+
+meas ac phase_ugf FIND phase_deg WHEN gain_mag=1 FALL=1
+
+let pm_est = 180+phase_ugf
+print pm_est
+
+echo ===== OPEN LOOP RESULTS =====
+
+print dcgain
+print dcgain_db
+print fbw_khz
+print ugf_mhz
+print gbw_mhz
+print pm_est
+
+write 5tota_tb_olac.raw
+
+.endc
+
+ .include 5tota_tb_ac.save
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  5tota.sym # of pins=6
+** sym_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sym
+** sch_path: /foss/designs/Analog_Integrated_Circuit_Design/1_Schematics/5tota.sch
+.subckt 5tota vdd vout vinp vinn ibias vss
+*.ipin ibias
+*.iopin vdd
+*.iopin vss
+*.ipin vinp
+*.ipin vinn
+*.opin vout
+XM4 vout net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM3 net1 net1 vdd vdd sg13_lv_pmos w=105.12u l=0.5u ng=22 m=1 mm_ok=1
+XM1 net1 vinp tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM2 vout vinn tail vss sg13_lv_nmos w=60.44u l=1u ng=13 m=1 mm_ok=1
+XM5 tail ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+XM6 ibias ibias vss vss sg13_lv_nmos w=17.86u l=1u ng=4 m=1 mm_ok=1
+.ends
+
+.GLOBAL GND
+.end

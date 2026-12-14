@@ -1,0 +1,7 @@
+metric,target,prediction,status
+DC gain [dB],30,30.13429631183323,PASS estimate
+GBW [MHz],25,24.999999999999996,PASS estimate
+SR [V/µs],5,12.430237429417504,PASS estimate
+Power [µW],100,67.81237377309104,PASS estimate
+CMRR [dB],60,60.0781907578449,PASS estimate
+Phase margin [deg],60,,Not assessed
